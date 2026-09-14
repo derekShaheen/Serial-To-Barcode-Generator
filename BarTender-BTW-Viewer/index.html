@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BarTender BTW Viewer · Useful Dashboards</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">BT</div>
+        <div>
+          <div class="brand-title">BarTender BTW Viewer</div>
+          <div class="brand-subtitle">Client-side BarTender preview inspector</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <a class="button dashboard-link" href="../index.html">← Dashboards</a>
+        <button id="openButton" class="button primary">Open .BTW</button>
+        <input id="fileInput" type="file" accept=".btw,application/octet-stream" hidden />
+        <button id="downloadButton" class="button" disabled>Save preview PNG</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar left-panel">
+        <section class="panel-section file-summary">
+          <div class="section-heading">Document</div>
+          <div id="emptySummary" class="muted">Drop a BarTender label into the workspace or open a file.</div>
+          <div id="summaryContent" class="summary-grid hidden"></div>
+        </section>
+
+        <section id="fieldsSection" class="panel-section hidden">
+          <div class="section-row">
+            <div class="section-heading">Fields</div>
+            <span id="fieldCount" class="count-pill">0</span>
+          </div>
+          <input id="fieldSearch" class="search" type="search" placeholder="Filter fields" />
+          <div id="fieldList" class="field-list"></div>
+        </section>
+      </aside>
+
+      <section id="dropZone" class="viewer-panel">
+        <div id="emptyState" class="empty-state">
+          <div class="file-icon">BTW</div>
+          <h1>Open a BarTender label</h1>
+          <p>The file stays in your browser. The viewer extracts the embedded preview and any exposed metadata.</p>
+          <button id="emptyOpenButton" class="button primary large">Choose .BTW file</button>
+          <div class="drop-hint">or drag and drop it here</div>
+        </div>
+
+        <div id="viewerState" class="viewer-state hidden">
+          <div class="viewer-toolbar">
+            <div class="segmented">
+              <button id="labelViewButton" class="segment active">Label</button>
+              <button id="fullViewButton" class="segment">Embedded canvas</button>
+            </div>
+            <label class="toggle-row" title="Field rectangles are available when the file exposes BarTender layout JSON.">
+              <input id="overlayToggle" type="checkbox" checked />
+              <span>Field overlays</span>
+            </label>
+            <div class="zoom-control">
+              <button id="zoomOut" class="icon-button" aria-label="Zoom out">−</button>
+              <input id="zoomRange" type="range" min="50" max="300" value="120" step="10" />
+              <button id="zoomIn" class="icon-button" aria-label="Zoom in">+</button>
+              <span id="zoomValue">120%</span>
+            </div>
+          </div>
+          <div id="canvasScroller" class="canvas-scroller">
+            <div id="canvasStage" class="canvas-stage">
+              <canvas id="labelCanvas"></canvas>
+              <div id="overlayLayer" class="overlay-layer"></div>
+            </div>
+          </div>
+          <div class="statusbar">
+            <span id="renderStatus">Ready</span>
+            <span id="pixelSize"></span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar right-panel">
+        <section class="panel-section">
+          <div class="section-heading">Inspector</div>
+          <div id="inspectorEmpty" class="muted">Select a field overlay or field name to inspect it.</div>
+          <div id="inspectorContent" class="hidden"></div>
+        </section>
+
+        <section id="diagnosticsSection" class="panel-section hidden">
+          <div class="section-heading">Parser diagnostics</div>
+          <div id="diagnostics" class="diagnostic-list"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
