@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Barcode Format Validator · Useful Dashboards</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="validator-page">
+  <div class="validator-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">BT</div>
+        <div>
+          <div class="brand-title">Barcode Format Validator</div>
+          <div class="brand-subtitle">Reference-vs-candidate scannable data analysis</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <a class="button dashboard-link" href="../index.html">← Dashboards</a>
+        <a class="button" href="index.html">BTW Viewer</a>
+      </div>
+    </header>
+
+    <main class="validator-main">
+      <section class="validator-intro">
+        <div>
+          <div class="eyebrow">Format validation</div>
+          <h1>Compare what the barcodes actually encode.</h1>
+          <p>Load a trusted reference and a candidate label. The validator compares symbology, GS/FNC1 controls, GS1 application identifiers, prefix structure, character classes, and value lengths while ignoring ordinary data-value differences.</p>
+        </div>
+        <div class="legend-card">
+          <div class="legend-row"><span class="status-dot pass"></span><span>Format match</span></div>
+          <div class="legend-row"><span class="status-dot warn"></span><span>Review / partial evidence</span></div>
+          <div class="legend-row"><span class="status-dot fail"></span><span>Format mismatch</span></div>
+          <div class="legend-note"><code>{GS}</code>, ASCII 29, and interior Code 128 FNC1 are displayed as <code>{GS}</code>.</div>
+        </div>
+      </section>
+
+      <section class="compare-sources">
+        <article class="source-card" data-side="reference">
+          <div class="source-card-head">
+            <div>
+              <div class="source-kicker">Trusted source</div>
+              <h2>Reference</h2>
+            </div>
+            <span id="referenceCount" class="count-pill">0</span>
+          </div>
+          <div id="referenceDrop" class="source-drop" tabindex="0">
+            <div class="source-drop-title">Drop BTW, ZPL, text, or an image</div>
+            <div class="source-drop-subtitle">The file stays in this browser.</div>
+            <button id="referenceOpen" class="button primary" type="button">Choose file</button>
+            <input id="referenceFile" type="file" accept=".btw,.zpl,.txt,.sql,text/plain,image/*" hidden />
+          </div>
+          <div class="paste-wrap">
+            <label for="referenceText">Or paste ZPL / SQL containing ZPL</label>
+            <textarea id="referenceText" class="source-text" spellcheck="false" placeholder="^XA ... ^BC ... ^FD42039272^FS ... ^XZ"></textarea>
+            <button id="referenceParseText" class="button" type="button">Parse pasted text</button>
+          </div>
+          <div id="referencePreview" class="source-preview hidden"></div>
+          <div id="referenceStatus" class="source-status muted">No reference loaded.</div>
+          <div id="referenceBarcodes" class="source-barcodes"></div>
+          <details class="manual-editor">
+            <summary>Manual decoded values / scanner output</summary>
+            <p>One barcode per line. Use <code>{GS}</code> where ASCII Group Separator occurs. Optional syntax: <code>CODE_128 | value</code>.</p>
+            <textarea id="referenceManual" class="source-text compact" spellcheck="false" placeholder="CODE_128 | 42039272&#10;CODE_128 | 91{GS}0685"></textarea>
+            <button id="referenceApplyManual" class="button" type="button">Use manual values</button>
+          </details>
+        </article>
+
+        <article class="source-card" data-side="candidate">
+          <div class="source-card-head">
+            <div>
+              <div class="source-kicker">Label under test</div>
+              <h2>Candidate</h2>
+            </div>
+            <span id="candidateCount" class="count-pill">0</span>
+          </div>
+          <div id="candidateDrop" class="source-drop" tabindex="0">
+            <div class="source-drop-title">Drop BTW, ZPL, text, or an image</div>
+            <div class="source-drop-subtitle">Code 128 images are decoded locally; other formats use browser/ZXing support when available.</div>
+            <button id="candidateOpen" class="button primary" type="button">Choose file</button>
+            <input id="candidateFile" type="file" accept=".btw,.zpl,.txt,.sql,text/plain,image/*" hidden />
+          </div>
+          <div class="paste-wrap">
+            <label for="candidateText">Or paste ZPL / SQL containing ZPL</label>
+            <textarea id="candidateText" class="source-text" spellcheck="false" placeholder="^XA ... ^BC ... ^FD39272^FS ... ^XZ"></textarea>
+            <button id="candidateParseText" class="button" type="button">Parse pasted text</button>
+          </div>
+          <div id="candidatePreview" class="source-preview hidden"></div>
+          <div id="candidateStatus" class="source-status muted">No candidate loaded.</div>
+          <div id="candidateBarcodes" class="source-barcodes"></div>
+          <details class="manual-editor">
+            <summary>Manual decoded values / scanner output</summary>
+            <p>One barcode per line. Use <code>{GS}</code> where ASCII Group Separator occurs. Optional syntax: <code>CODE_128 | value</code>.</p>
+            <textarea id="candidateManual" class="source-text compact" spellcheck="false" placeholder="CODE_128 | 39272&#10;CODE_128 | 0685"></textarea>
+            <button id="candidateApplyManual" class="button" type="button">Use manual values</button>
+          </details>
+        </article>
+      </section>
+
+      <section class="analysis-panel">
+        <div class="analysis-head">
+          <div>
+            <div class="eyebrow">Comparison</div>
+            <h2>Format analysis</h2>
+          </div>
+          <div class="analysis-actions">
+            <label class="toggle-row"><input id="strictOrder" type="checkbox" /><span>Match by barcode order</span></label>
+            <button id="compareButton" class="button primary" type="button" disabled>Analyze formats</button>
+          </div>
+        </div>
+        <div id="analysisEmpty" class="analysis-empty">Load at least one scannable barcode on both sides to compare them.</div>
+        <div id="analysisResults" class="hidden">
+          <div id="analysisSummary" class="analysis-summary"></div>
+          <div id="pairResults" class="pair-results"></div>
+        </div>
+      </section>
+
+      <section class="validator-help">
+        <div class="help-card">
+          <h3>What counts as a format difference?</h3>
+          <p>Examples include a missing <code>420</code> or <code>91</code> prefix, a different AI sequence, a missing or extra <code>{GS}</code>, a leading FNC1 mismatch, numeric vs alphanumeric content, or an unexpected field length. Different business values are not failures when their structure matches.</p>
+        </div>
+        <div class="help-card">
+          <h3>Evidence varies by source.</h3>
+          <p>ZPL exposes control instructions directly. BTW analysis recovers what is available in the BarTender object stream. The built-in Code 128 image scanner recovers leading FNC1 and interior GS separators. Other image decoders may not expose the leading GS1/FNC1 flag. The result cards identify those limitations instead of treating unknown data as a mismatch.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
+  <script src="validator.js"></script>
+</body>
+</html>
